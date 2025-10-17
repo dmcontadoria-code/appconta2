@@ -21,6 +21,8 @@ type MobileLayoutProps = {
 };
 
 export function MobileLayout({ children, currentPage, onNavigate, userType }: MobileLayoutProps) {
+  const isProfilePage = currentPage === "doctor-profile";
+
   const patientNavItems = [
     {
       id: 0,
@@ -101,7 +103,11 @@ export function MobileLayout({ children, currentPage, onNavigate, userType }: Mo
 
   const navItems = userType === "patient" ? patientNavItems : doctorNavItems;
 
-  const activeIndex = navItems.findIndex((item) => item.page === currentPage);
+  let activeIndex = navItems.findIndex((item) => item.page === currentPage);
+  
+  if (isProfilePage) {
+    activeIndex = navItems.findIndex((item) => item.page === "doctors");
+  }
 
   const navItemsWithHandlers = navItems.map((item) => ({
     ...item,

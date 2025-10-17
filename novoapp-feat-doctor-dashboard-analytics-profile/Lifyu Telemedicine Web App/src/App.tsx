@@ -6,6 +6,7 @@ import { LoginPage } from "./components/pages/LoginPage";
 import { PatientDashboard } from "./components/pages/PatientDashboard";
 import { DoctorDashboard } from "./components/pages/DoctorDashboard";
 import { DoctorsPage } from "./components/pages/DoctorsPage";
+import { DoctorProfilePage } from "./components/pages/DoctorProfilePage";
 import { ChatPage } from "./components/pages/ChatPage";
 import { TriagemPage } from "./components/pages/TriagemPage";
 import { ProfilePage } from "./components/pages/ProfilePage";
@@ -20,6 +21,7 @@ type Page =
   | "patient-dashboard"
   | "doctor-dashboard"
   | "doctors"
+  | "doctor-profile"
   | "chat"
   | "triagem"
   | "profile"
@@ -28,12 +30,31 @@ type Page =
 
 type UserType = "patient" | "doctor" | null;
 
+type Doctor = {
+  name: string;
+  specialty: string;
+  location: string;
+  rating: number;
+  reviews: number;
+  experience: number;
+  price: string;
+  image: string;
+  available?: boolean;
+};
+
 export default function App() {
   const [currentPage, setCurrentPage] = useState<Page>("home");
   const [userType, setUserType] = useState<UserType>(null);
+  const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
 
   const handleNavigate = (page: Page) => {
     setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleViewDoctorProfile = (doctor: Doctor) => {
+    setSelectedDoctor(doctor);
+    setCurrentPage("doctor-profile");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -58,7 +79,17 @@ export default function App() {
       case "doctor-dashboard":
         return <DoctorDashboard onNavigate={handleNavigate} />;
       case "doctors":
-        return <DoctorsPage onNavigate={handleNavigate} />;
+        return <DoctorsPage onNavigate={handleNavigate} onViewProfile={handleViewDoctorProfile} />;
+      case "doctor-profile":
+        return selectedDoctor ? (
+          <DoctorProfilePage 
+            doctor={selectedDoctor} 
+            onNavigate={handleNavigate}
+            onBack={() => handleNavigate("doctors")}
+          />
+        ) : (
+          <DoctorsPage onNavigate={handleNavigate} onViewProfile={handleViewDoctorProfile} />
+        );
       case "chat":
         return <ChatPage onNavigate={handleNavigate} />;
       case "triagem":

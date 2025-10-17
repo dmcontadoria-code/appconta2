@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import { DoctorCard } from "../DoctorCard";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
@@ -13,11 +14,24 @@ import {
 import { Search, Filter, MapPin, SlidersHorizontal } from "lucide-react";
 import { Badge } from "../ui/badge";
 
-type DoctorsPageProps = {
-  onNavigate: (page: string) => void;
+type Doctor = {
+  name: string;
+  specialty: string;
+  location: string;
+  rating: number;
+  reviews: number;
+  experience: number;
+  price: string;
+  image: string;
+  available?: boolean;
 };
 
-export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
+type DoctorsPageProps = {
+  onNavigate: (page: string) => void;
+  onViewProfile: (doctor: Doctor) => void;
+};
+
+export function DoctorsPage({ onNavigate, onViewProfile }: DoctorsPageProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSpecialty, setSelectedSpecialty] = useState("all");
   const [selectedLocation, setSelectedLocation] = useState("all");
@@ -152,98 +166,127 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
     <div className="min-h-screen bg-background pb-24 md:pb-8">
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
-        <div className="mb-8">
+        <motion.div 
+          className="mb-8"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
           <h1>Encontre o Médico Ideal</h1>
           <p className="text-muted-foreground">
             Conectamos você aos melhores profissionais de saúde
           </p>
-        </div>
+        </motion.div>
 
         {/* Search and Filters */}
-        <Card className="mb-8 border-border">
-          <CardContent className="p-6">
-            <div className="space-y-4">
-              {/* Search Bar */}
-              <div className="relative">
-                <Search className="absolute left-3 top-3 w-5 h-5 text-muted-foreground" />
-                <Input
-                  placeholder="Buscar por médico ou especialidade..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-12"
-                />
-              </div>
-
-              {/* Filter Toggle */}
-              <div className="flex items-center justify-between">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowFilters(!showFilters)}
-                  className="gap-2"
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+        >
+          <Card className="mb-8 border-border">
+            <CardContent className="p-6">
+              <div className="space-y-4">
+                {/* Search Bar */}
+                <motion.div 
+                  className="relative"
+                  whileFocus={{ scale: 1.01 }}
+                  transition={{ type: "spring", stiffness: 300 }}
                 >
-                  <SlidersHorizontal className="w-4 h-4" />
-                  Filtros
-                  {(selectedSpecialty !== "all" || selectedLocation !== "all") && (
-                    <Badge variant="secondary" className="ml-2 bg-[#3B82F6] text-white">
-                      Ativos
-                    </Badge>
-                  )}
-                </Button>
-                <span className="text-muted-foreground">
-                  {filteredDoctors.length} médicos encontrados
-                </span>
-              </div>
+                  <Search className="absolute left-3 top-3 w-5 h-5 text-muted-foreground" />
+                  <Input
+                    placeholder="Buscar por médico ou especialidade..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 h-12"
+                  />
+                </motion.div>
 
-              {/* Filters */}
-              {showFilters && (
-                <div className="grid md:grid-cols-2 gap-4 pt-4 border-t border-border">
-                  <div className="space-y-2">
-                    <label className="text-muted-foreground flex items-center gap-2">
-                      <Filter className="w-4 h-4" />
-                      Especialidade
-                    </label>
-                    <Select value={selectedSpecialty} onValueChange={setSelectedSpecialty}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione uma especialidade" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Todas as Especialidades</SelectItem>
-                        {specialties.slice(1).map((specialty) => (
-                          <SelectItem
-                            key={specialty}
-                            value={specialty.toLowerCase()}
-                          >
-                            {specialty}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-muted-foreground flex items-center gap-2">
-                      <MapPin className="w-4 h-4" />
-                      Localização
-                    </label>
-                    <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione uma localização" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Todas as Localizações</SelectItem>
-                        {locations.slice(1).map((location) => (
-                          <SelectItem key={location} value={location}>
-                            {location}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                {/* Filter Toggle */}
+                <div className="flex items-center justify-between">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowFilters(!showFilters)}
+                    className="gap-2"
+                  >
+                    <SlidersHorizontal className="w-4 h-4" />
+                    Filtros
+                    {(selectedSpecialty !== "all" || selectedLocation !== "all") && (
+                      <Badge variant="secondary" className="ml-2 bg-[#3B82F6] text-white">
+                        Ativos
+                      </Badge>
+                    )}
+                  </Button>
+                  <motion.span 
+                    className="text-muted-foreground"
+                    key={filteredDoctors.length}
+                    initial={{ scale: 1.2, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    {filteredDoctors.length} médicos encontrados
+                  </motion.span>
                 </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+
+                {/* Filters */}
+                <AnimatePresence>
+                  {showFilters && (
+                    <motion.div 
+                      className="grid md:grid-cols-2 gap-4 pt-4 border-t border-border"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <div className="space-y-2">
+                        <label className="text-muted-foreground flex items-center gap-2">
+                          <Filter className="w-4 h-4" />
+                          Especialidade
+                        </label>
+                        <Select value={selectedSpecialty} onValueChange={setSelectedSpecialty}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione uma especialidade" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">Todas as Especialidades</SelectItem>
+                            {specialties.slice(1).map((specialty) => (
+                              <SelectItem
+                                key={specialty}
+                                value={specialty.toLowerCase()}
+                              >
+                                {specialty}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-muted-foreground flex items-center gap-2">
+                          <MapPin className="w-4 h-4" />
+                          Localização
+                        </label>
+                        <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione uma localização" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">Todas as Localizações</SelectItem>
+                            {locations.slice(1).map((location) => (
+                              <SelectItem key={location} value={location}>
+                                {location}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
 
         {/* Active Filters */}
         {(selectedSpecialty !== "all" || selectedLocation !== "all") && (
@@ -293,40 +336,59 @@ export function DoctorsPage({ onNavigate }: DoctorsPageProps) {
 
         {/* Doctors Grid */}
         {filteredDoctors.length > 0 ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <motion.div 
+            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
             {filteredDoctors.map((doctor, index) => (
-              <DoctorCard
+              <motion.div
                 key={index}
-                {...doctor}
-                onBook={() => {
-                  alert(`Agendando consulta com ${doctor.name}`);
-                }}
-              />
-            ))}
-          </div>
-        ) : (
-          <Card className="border-border">
-            <CardContent className="p-12 text-center">
-              <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
-                <Search className="w-8 h-8 text-muted-foreground" />
-              </div>
-              <h3>Nenhum médico encontrado</h3>
-              <p className="text-muted-foreground mt-2">
-                Tente ajustar seus filtros ou termo de busca
-              </p>
-              <Button
-                variant="outline"
-                className="mt-4"
-                onClick={() => {
-                  setSearchTerm("");
-                  setSelectedSpecialty("all");
-                  setSelectedLocation("all");
-                }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+                whileHover={{ y: -5 }}
               >
-                Limpar filtros
-              </Button>
-            </CardContent>
-          </Card>
+                <DoctorCard
+                  {...doctor}
+                  onViewProfile={() => onViewProfile(doctor)}
+                  onBook={() => {
+                    alert(`Agendando consulta com ${doctor.name}`);
+                  }}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.3 }}
+          >
+            <Card className="border-border">
+              <CardContent className="p-12 text-center">
+                <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
+                  <Search className="w-8 h-8 text-muted-foreground" />
+                </div>
+                <h3>Nenhum médico encontrado</h3>
+                <p className="text-muted-foreground mt-2">
+                  Tente ajustar seus filtros ou termo de busca
+                </p>
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setSelectedSpecialty("all");
+                    setSelectedLocation("all");
+                  }}
+                >
+                  Limpar filtros
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
         )}
       </div>
     </div>
