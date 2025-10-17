@@ -2,7 +2,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "./ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { Star, MapPin, Calendar, Award } from "lucide-react";
+import { Star, MapPin, Calendar, Award, Eye } from "lucide-react";
 
 type DoctorCardProps = {
   name: string;
@@ -14,6 +14,7 @@ type DoctorCardProps = {
   price: string;
   image: string;
   available?: boolean;
+  onViewProfile?: () => void;
   onBook?: () => void;
 };
 
@@ -27,6 +28,7 @@ export function DoctorCard({
   price,
   image,
   available = true,
+  onViewProfile,
   onBook,
 }: DoctorCardProps) {
   return (
@@ -67,15 +69,25 @@ export function DoctorCard({
           )}
         </div>
       </CardContent>
-      <CardFooter>
+      <CardFooter className="flex flex-col gap-2">
         <Button
           className="w-full gap-2"
-          onClick={onBook}
-          disabled={!available}
+          onClick={onViewProfile}
         >
-          <Calendar className="w-4 h-4" />
-          Agendar Consulta
+          <Eye className="w-4 h-4" />
+          Ver Perfil
         </Button>
+        {onBook && (
+          <Button
+            variant="outline"
+            className="w-full gap-2"
+            onClick={onBook}
+            disabled={!available}
+          >
+            <Calendar className="w-4 h-4" />
+            Agendar Consulta
+          </Button>
+        )}
       </CardFooter>
     </Card>
   );
