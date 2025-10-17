@@ -1,4 +1,4 @@
-import { Mic, SendHorizonal, Upload, Camera, Paperclip, X } from "lucide-react";
+import { Mic, SendHorizonal, Upload, Camera, Paperclip, X, Stethoscope } from "lucide-react";
 import { useState, useRef } from "react";
 import { cn } from "./utils";
 import { Textarea } from "./textarea";
@@ -9,9 +9,16 @@ import { Button } from "./button";
 interface ChatInputProps {
   onSendMessage: (message: string, files?: File[]) => void;
   placeholder?: string;
+  onTriageClick?: () => void;
+  showTriageCTA?: boolean;
 }
 
-export default function ChatInput({ onSendMessage, placeholder = "Digite sua pergunta..." }: ChatInputProps) {
+export default function ChatInput({ 
+  onSendMessage, 
+  placeholder = "Digite sua pergunta...",
+  onTriageClick,
+  showTriageCTA = false 
+}: ChatInputProps) {
   const { textareaRef, adjustHeight } = useAutoResizeTextarea({
     minHeight: 56,
     maxHeight: 160,
@@ -52,6 +59,31 @@ export default function ChatInput({ onSendMessage, placeholder = "Digite sua per
 
   return (
     <div className="w-full">
+      {/* Optional Triage CTA */}
+      {showTriageCTA && onTriageClick && (
+        <div className="mb-3 p-3 bg-gradient-to-r from-[#3B82F6]/5 to-[#34D399]/5 rounded-xl border border-[#3B82F6]/20">
+          <div className="flex items-start gap-3">
+            <div className="p-2 bg-white rounded-lg shadow-sm">
+              <Stethoscope className="w-4 h-4 text-[#3B82F6]" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-medium mb-1">Precisa de uma avaliação mais completa?</p>
+              <p className="text-xs text-muted-foreground mb-2">
+                Use nossa triagem inteligente para obter recomendações personalizadas
+              </p>
+              <Button
+                onClick={onTriageClick}
+                size="sm"
+                className="h-8 text-xs bg-[#3B82F6] hover:bg-[#3B82F6]/90"
+              >
+                <Stethoscope className="w-3 h-3 mr-1.5" />
+                Iniciar triagem
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Attached Files Preview */}
       {attachedFiles.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-2">
